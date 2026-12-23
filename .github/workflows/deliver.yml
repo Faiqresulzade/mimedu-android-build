@@ -1,0 +1,29 @@
+# Hazır imzasız AAB-ni müvəqqəti "build-output" budağına qoyur (oradan git ilə götürülür, sonra budaq silinir).
+# Main budağına toxunmur, Secret istifadə etmir.
+name: Deliver
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Uğurlu "Android build" run id'
+        required: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || exit 1
+          mkdir out && cd out
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n unsigned-aab
+          sha256sum *.aab | tee SHA256SUMS
+          git init -q -b build-output
+          git add .
+          git -c user.name=github-actions -c user.email=github-actions@github.com commit -qm "Build $RUN_ID"
+          git -c http.postBuffer=157286400 push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" build-output
