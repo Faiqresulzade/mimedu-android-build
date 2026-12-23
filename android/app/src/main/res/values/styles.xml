@@ -1,0 +1,10 @@
+<resources>
+
+    <!-- Base application theme. Qaranlıq tema hələ yoxdur — açıq tema sabitlənir. -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+        <!-- JS yüklənənə qədər ağ ekran əvəzinə brend splash-ı. -->
+        <item name="android:windowBackground">@drawable/splash_screen</item>
+    </style>
+
+</resources>

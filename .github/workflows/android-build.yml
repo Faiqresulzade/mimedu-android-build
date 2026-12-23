@@ -1,0 +1,49 @@
+# İmzasız (debug açarlı) AAB yığır. Bu repoda heç bir açar, şifrə və ya Secret yoxdur və olmamalıdır.
+# Play üçün imza ayrıca, GitHub-dan kənarda qoyulur.
+name: Android build
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'versionCode'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: android-build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Diskdə yer aç
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+      - run: npm ci
+      - run: echo "API_ORIGIN=https://mimeduazback.onrender.com" > .env.production
+      - name: Yığma
+        env:
+          APP_VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          [[ "$APP_VERSION_CODE" =~ ^[0-9]+$ ]] || { echo "::error::versionCode rəqəm olmalıdır"; exit 1; }
+          cd android
+          bash ./gradlew app:bundleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86_64 --console=plain
+          mkdir ../out
+          cp app/build/outputs/bundle/release/app-release.aab "../out/unsigned-v$APP_VERSION_CODE.aab"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-aab
+          path: out/
+          retention-days: 1
+          if-no-files-found: error

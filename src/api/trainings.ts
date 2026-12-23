@@ -1,0 +1,141 @@
+import { api, type UploadFile } from './client';
+import type {
+  CreateTrainingRequest,
+  LessonProgress,
+  MyTraining,
+  SaveLessonsRequest,
+  Training,
+  TrainingDetail,
+  TrainingCartInterest,
+  TrainingEnrollment,
+  TrainingLessons,
+  UpdateTrainingRequest,
+} from '../types';
+
+export const trainingsApi = {
+  async list() {
+    const { data } = await api.get<Training[]>('/trainings');
+    return data;
+  },
+
+  async get(id: string) {
+    const { data } = await api.get<TrainingDetail>(`/trainings/${id}`);
+    return data;
+  },
+
+  async mine() {
+    const { data } = await api.get<MyTraining[]>('/trainings/mine');
+    return data;
+  },
+
+  async create(payload: CreateTrainingRequest) {
+    const { data } = await api.post<TrainingDetail>('/trainings', payload);
+    return data;
+  },
+
+  /**
+   * Adı, təsviri və posterə görə AI proqram maddələri təklif edir (heç nə saxlamır). Yalnız Admin.
+   */
+  async suggestSyllabus(
+    input: { name: string; description: string; format?: string; metaLabel?: string; durationHours?: number },
+    poster?: UploadFile | null,
+  ) {
+    const form = new FormData();
+    form.append('name', input.name);
+    form.append('description', input.description);
+    if (input.format) form.append('format', input.format);
+    if (input.metaLabel) form.append('metaLabel', input.metaLabel);
+    if (input.durationHours) form.append('durationHours', String(input.durationHours));
+    if (poster) form.append('poster', poster as unknown as Blob);
+    const { data } = await api.post<{ items: string[]; qeyd: string | null }>('/trainings/ai/syllabus', form, {
+      timeout: 120_000,
+    });
+    return data;
+  },
+
+  async update(id: string, payload: UpdateTrainingRequest) {
+    const { data } = await api.put<TrainingDetail>(`/trainings/${id}`, payload);
+    return data;
+  },
+
+  /** Poster şəkli (jpg, png, webp; maks. 5 MB). Köhnə poster əvəz olunur. */
+  async uploadPoster(id: string, file: UploadFile) {
+    const form = new FormData();
+    form.append('file', file as unknown as Blob);
+    const { data } = await api.post<TrainingDetail>(`/trainings/${id}/poster`, form);
+    return data;
+  },
+
+  async removePoster(id: string) {
+    const { data } = await api.delete<TrainingDetail>(`/trainings/${id}/poster`);
+    return data;
+  },
+
+  /** Qeydiyyatı olan təlim silinmir — backend 409 qaytarır. */
+  async remove(id: string) {
+    await api.delete(`/trainings/${id}`);
+  },
+
+  /** Keçirilmiş təlimi arxivə çıxarır: kataloqda görünmür, alınmır; yazılanlarda qalır. Yalnız Admin. */
+  async archive(id: string) {
+    const { data } = await api.post<TrainingDetail>(`/trainings/${id}/archive`);
+    return data;
+  },
+
+  async unarchive(id: string) {
+    const { data } = await api.delete<TrainingDetail>(`/trainings/${id}/archive`);
+    return data;
+  },
+
+  /** Təlimə yazılanlar. Yalnız Admin. */
+  async enrollments(id: string) {
+    const { data } = await api.get<TrainingEnrollment[]>(`/trainings/${id}/enrollments`);
+    return data;
+  },
+
+  /** Səbətə atıb hələ almayanlar. Yalnız Admin. */
+  async cartInterest(id: string) {
+    const { data } = await api.get<TrainingCartInterest[]>(`/trainings/${id}/cart-interest`);
+    return data;
+  },
+
+  /** Bir qeydiyyatı silir (məs. sınaq qeydiyyatı). Yalnız Admin. */
+  async removeEnrollment(id: string, enrollmentId: string) {
+    await api.delete(`/trainings/${id}/enrollments/${enrollmentId}`);
+  },
+
+  /** Yalnız təlimə yazılanlar üçün — başqasına 403. */
+  /** Drive videolarına baxacağı Gmail. Dəyişəndə giriş yenidən verilir. */
+  async setDriveEmail(id: string, email: string) {
+    const { data } = await api.put<TrainingLessons>(`/trainings/${id}/drive-email`, { email });
+    return data;
+  },
+
+  async lessons(trainingId: string) {
+    const { data } = await api.get<TrainingLessons>(`/trainings/${trainingId}/lessons`);
+    return data;
+  },
+
+  /** İdempotentdir — eyni dərsi təkrar göndərmək faizi artırmır. */
+  async completeLesson(trainingId: string, lessonId: string) {
+    const { data } = await api.post<LessonProgress>(
+      `/trainings/${trainingId}/lessons/${lessonId}/complete`,
+    );
+    return data;
+  },
+
+  async uncompleteLesson(trainingId: string, lessonId: string) {
+    const { data } = await api.delete<LessonProgress>(
+      `/trainings/${trainingId}/lessons/${lessonId}/complete`,
+    );
+    return data;
+  },
+
+  async saveLessons(trainingId: string, payload: SaveLessonsRequest) {
+    const { data } = await api.post<TrainingLessons>(
+      `/trainings/${trainingId}/lessons`,
+      payload,
+    );
+    return data;
+  },
+};
