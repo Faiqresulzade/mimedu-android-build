@@ -135,7 +135,15 @@ function stopSlowTimer(config: TimedConfig | undefined) {
   }
 }
 
-api.interceptors.request.use((config: TimedConfig) => {
+/** Login/qeydiyyat/refresh-in 401-i "yanlış məlumat"dır, sessiyanın bitməsi deyil. */
+const CREDENTIAL_CALL = /\/auth\/(login|register|refresh)/;
+
+api.interceptors.request.use(async (config: TimedConfig) => {
+  startSlowTimer(config);
+  // Tətbiq təzə açılıb: 401 alıb təkrarlamaqdansa əvvəlcə bir dəfə token alınır.
+  if (!accessToken && refreshToken && !CREDENTIAL_CALL.test(config.url ?? '')) {
+    await refreshOnce();
+  }
   if (accessToken) {
     config.headers.set('Authorization', `Bearer ${accessToken}`);
   }
@@ -143,7 +151,6 @@ api.interceptors.request.use((config: TimedConfig) => {
   if (config.data instanceof FormData) {
     config.headers.delete('Content-Type');
   }
-  startSlowTimer(config);
   return config;
 });
 
@@ -168,15 +175,29 @@ async function refreshAccessToken(): Promise<string | null> {
       { refreshToken: refresh },
       { timeout: REQUEST_TIMEOUT_MS },
     );
+    // Gözləyərkən istifadəçi çıxıb və ya başqa hesabla girib — köhnə cavab onu əvəz etməsin.
+    if (getRefreshToken() !== refresh) return accessToken;
     setTokens(data.accessToken, data.refreshToken);
     return data.accessToken as string;
   } catch (error) {
     // Yalnız server token-i rədd edəndə sessiyanı silirik; şəbəkə xətasında token qalır.
-    if (error instanceof AxiosError && error.response?.status === 401) {
+    if (
+      error instanceof AxiosError &&
+      error.response?.status === 401 &&
+      getRefreshToken() === refresh
+    ) {
       clearTokens();
+      onSessionExpired?.();
     }
     return null;
   }
+}
+
+function refreshOnce(): Promise<string | null> {
+  refreshPromise ??= refreshAccessToken().finally(() => {
+    refreshPromise = null;
+  });
+  return refreshPromise;
 }
 
 function networkMessage(error: AxiosError): string {
@@ -196,24 +217,18 @@ api.interceptors.response.use(
     stopSlowTimer(config);
     const status = error.response?.status;
 
-    // Login/qeydiyyat/refresh-in 401-i "yanlış məlumat"dır, sessiyanın bitməsi deyil.
-    const isCredentialCall = /\/auth\/(login|register|refresh)/.test(config?.url ?? '');
+    const isCredentialCall = CREDENTIAL_CALL.test(config?.url ?? '');
 
     if (status === 401 && config && !isCredentialCall) {
       if (!config._retried && getRefreshToken()) {
         config._retried = true;
 
-        refreshPromise = refreshPromise ?? refreshAccessToken();
-        const newToken = await refreshPromise;
-        refreshPromise = null;
+        const newToken = await refreshOnce();
 
         if (newToken) {
           config.headers.set('Authorization', `Bearer ${newToken}`);
           return api.request(config);
         }
-
-        // Server refresh token-i rədd etdi — sessiya həqiqətən bitib.
-        if (!getRefreshToken()) onSessionExpired?.();
       } else if (!getRefreshToken() && config.headers.has('Authorization')) {
         // Token-lə göndərilmiş sorğu, amma bərpa üçün refresh token yoxdur.
         onSessionExpired?.();

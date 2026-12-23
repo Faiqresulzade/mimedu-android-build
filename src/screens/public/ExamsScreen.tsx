@@ -1,11 +1,10 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
-import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { examsApi } from '../../api';
 import { AppText } from '../../components/ui';
 import { QueryState } from '../../components/QueryState';
 import { ExamCard } from '../../components/catalog/ExamCard';
-import { FilterSheet } from '../../components/catalog/FilterSheet';
+import { FilterSheet, type FilterSheetRef } from '../../components/catalog/FilterSheet';
 import { ListFooter } from '../../components/catalog/ListFooter';
 import { SearchFilterBar } from '../../components/catalog/SearchFilterBar';
 import { useAddToCart } from '../../hooks/useAddToCart';
@@ -19,7 +18,7 @@ import type { RootStackScreenProps } from '../../navigation/types';
 
 export function ExamsScreen({ navigation }: RootStackScreenProps<'Exams'>) {
   const { app } = useAppTheme();
-  const sheetRef = useRef<BottomSheetModal>(null);
+  const sheetRef = useRef<FilterSheetRef>(null);
 
   const [search, setSearch] = useState('');
   const [subject, setSubject] = useState<string | null>(null);

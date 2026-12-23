@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { type ComponentType } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { fonts } from '../theme';
 import { useAppTheme } from '../theme/useAppTheme';
@@ -69,51 +69,60 @@ import { AdminAiUsageScreen } from '../screens/admin/AdminAiUsageScreen';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 // Qorunan ekranlar — veb `ProtectedRoute` mesajları ilə eyni.
+/**
+ * Ekranın kodu yalnız ilk açılanda yüklənir (inlineRequires) — tətbiq açılanda 60-a yaxın ekran birdən oxunmur.
+ * Nəticə saxlanılır ki, ekran yenidən qurulmasın.
+ */
+function guard(load: () => ComponentType<any>, options?: Parameters<typeof withAuthGuard>[1]) {
+  let screen: ComponentType<any> | undefined;
+  return () => (screen ??= withAuthGuard(load(), options));
+}
+
 const guarded = {
-  Cart: withAuthGuard(CartScreen),
-  Checkout: withAuthGuard(CheckoutScreen),
-  Orders: withAuthGuard(OrdersScreen),
-  MyCertificates: withAuthGuard(MyCertificatesScreen),
-  MyTrainings: withAuthGuard(MyTrainingsScreen),
-  Purchased: withAuthGuard(PurchasedScreen),
-  TrainingLessons: withAuthGuard(TrainingLessonsScreen, { message: 'Dərslər üçün hesaba daxil olun' }),
-  Quiz: withAuthGuard(QuizScreen, { message: 'İmtahan üçün hesaba daxil olun' }),
-  ExamRun: withAuthGuard(ExamRunScreen, { message: 'Sınaq üçün hesaba daxil olun' }),
-  ExamResult: withAuthGuard(ExamResultScreen, { message: 'Sınaq üçün hesaba daxil olun' }),
-  TeacherPanel: withAuthGuard(TeacherPanelScreen),
-  TeacherResources: withAuthGuard(TeacherResourcesScreen),
-  TeacherUpload: withAuthGuard(TeacherUploadScreen),
-  TeacherQuizBuilder: withAuthGuard(TeacherQuizBuilderScreen),
-  TeacherExams: withAuthGuard(TeacherExamsScreen),
-  TeacherExamBuilder: withAuthGuard(TeacherExamBuilderScreen),
-  TeacherExamManage: withAuthGuard(TeacherExamManageScreen),
-  TeacherExamAnswers: withAuthGuard(TeacherExamAnswersScreen),
-  ExamQuestions: withAuthGuard(ExamQuestionsScreen, { role: 'Admin' }),
-  TeacherEarnings: withAuthGuard(TeacherEarningsScreen),
-  Ksq: withAuthGuard(KsqScreen),
-  KsqKey: withAuthGuard(KsqKeyScreen),
-  KsqCheck: withAuthGuard(KsqCheckScreen),
-  KsqResults: withAuthGuard(KsqResultsScreen),
-  AdminPanel: withAuthGuard(AdminPanelScreen, { role: 'Admin' }),
-  AdminDashboard: withAuthGuard(AdminDashboardScreen, { role: 'Admin' }),
-  AdminModeration: withAuthGuard(AdminModerationScreen, { role: 'Admin' }),
-  AdminUsers: withAuthGuard(AdminUsersScreen, { role: 'Admin' }),
-  AdminSales: withAuthGuard(AdminSalesScreen, { role: 'Admin' }),
-  AdminCertificates: withAuthGuard(AdminCertificatesScreen, { role: 'Admin' }),
-  AdminLogs: withAuthGuard(AdminLogsScreen, { role: 'Admin' }),
-  AdminAiUsage: withAuthGuard(AdminAiUsageScreen, { role: 'Admin' }),
-  AdminPayouts: withAuthGuard(AdminPayoutsScreen, { role: 'Admin' }),
-  AdminFolderMembers: withAuthGuard(AdminFolderMembersScreen, { role: 'Admin' }),
-  AdminFolderForm: withAuthGuard(AdminFolderFormScreen, { role: 'Admin' }),
-  AdminFolders: withAuthGuard(AdminFoldersScreen, { role: 'Admin' }),
-  AdminEnrollments: withAuthGuard(AdminEnrollmentsScreen, { role: 'Admin' }),
-  AdminTrainingForm: withAuthGuard(AdminTrainingFormScreen, { role: 'Admin' }),
-  AdminTrainings: withAuthGuard(AdminTrainingsScreen, { role: 'Admin' }),
-  AdminVerifications: withAuthGuard(AdminVerificationsScreen, { role: 'Admin' }),
-  TeacherVerification: withAuthGuard(TeacherVerificationScreen),
-  MyFolders: withAuthGuard(MyFoldersScreen),
-  ChangePassword: withAuthGuard(ChangePasswordScreen),
-  Notifications: withAuthGuard(NotificationsScreen),
+  Cart: guard(() => CartScreen),
+  Checkout: guard(() => CheckoutScreen),
+  Orders: guard(() => OrdersScreen),
+  MyCertificates: guard(() => MyCertificatesScreen),
+  MyTrainings: guard(() => MyTrainingsScreen),
+  Purchased: guard(() => PurchasedScreen),
+  TrainingLessons: guard(() => TrainingLessonsScreen, { message: 'Dərslər üçün hesaba daxil olun' }),
+  Quiz: guard(() => QuizScreen, { message: 'İmtahan üçün hesaba daxil olun' }),
+  ExamRun: guard(() => ExamRunScreen, { message: 'Sınaq üçün hesaba daxil olun' }),
+  ExamResult: guard(() => ExamResultScreen, { message: 'Sınaq üçün hesaba daxil olun' }),
+  TeacherPanel: guard(() => TeacherPanelScreen),
+  TeacherResources: guard(() => TeacherResourcesScreen),
+  TeacherUpload: guard(() => TeacherUploadScreen),
+  TeacherQuizBuilder: guard(() => TeacherQuizBuilderScreen),
+  TeacherExams: guard(() => TeacherExamsScreen),
+  TeacherExamBuilder: guard(() => TeacherExamBuilderScreen),
+  TeacherExamManage: guard(() => TeacherExamManageScreen),
+  TeacherExamAnswers: guard(() => TeacherExamAnswersScreen),
+  ExamQuestions: guard(() => ExamQuestionsScreen, { role: 'Admin' }),
+  TeacherEarnings: guard(() => TeacherEarningsScreen),
+  Ksq: guard(() => KsqScreen),
+  KsqKey: guard(() => KsqKeyScreen),
+  KsqCheck: guard(() => KsqCheckScreen),
+  KsqResults: guard(() => KsqResultsScreen),
+  AdminPanel: guard(() => AdminPanelScreen, { role: 'Admin' }),
+  AdminDashboard: guard(() => AdminDashboardScreen, { role: 'Admin' }),
+  AdminModeration: guard(() => AdminModerationScreen, { role: 'Admin' }),
+  AdminUsers: guard(() => AdminUsersScreen, { role: 'Admin' }),
+  AdminSales: guard(() => AdminSalesScreen, { role: 'Admin' }),
+  AdminCertificates: guard(() => AdminCertificatesScreen, { role: 'Admin' }),
+  AdminLogs: guard(() => AdminLogsScreen, { role: 'Admin' }),
+  AdminAiUsage: guard(() => AdminAiUsageScreen, { role: 'Admin' }),
+  AdminPayouts: guard(() => AdminPayoutsScreen, { role: 'Admin' }),
+  AdminFolderMembers: guard(() => AdminFolderMembersScreen, { role: 'Admin' }),
+  AdminFolderForm: guard(() => AdminFolderFormScreen, { role: 'Admin' }),
+  AdminFolders: guard(() => AdminFoldersScreen, { role: 'Admin' }),
+  AdminEnrollments: guard(() => AdminEnrollmentsScreen, { role: 'Admin' }),
+  AdminTrainingForm: guard(() => AdminTrainingFormScreen, { role: 'Admin' }),
+  AdminTrainings: guard(() => AdminTrainingsScreen, { role: 'Admin' }),
+  AdminVerifications: guard(() => AdminVerificationsScreen, { role: 'Admin' }),
+  TeacherVerification: guard(() => TeacherVerificationScreen),
+  MyFolders: guard(() => MyFoldersScreen),
+  ChangePassword: guard(() => ChangePasswordScreen),
+  Notifications: guard(() => NotificationsScreen),
 };
 
 export function RootNavigator() {
@@ -134,73 +143,73 @@ export function RootNavigator() {
       <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
 
       {/* Publik */}
-      <Stack.Screen name="TrainingDetail" component={TrainingDetailScreen} options={{ title: t.trainingDetail }} />
-      <Stack.Screen name="ResourceDetail" component={ResourceDetailScreen} options={{ title: t.resourceDetail }} />
-      <Stack.Screen name="Author" component={AuthorScreen} options={{ title: t.author }} />
-      <Stack.Screen name="Exams" component={ExamsScreen} options={{ title: t.exams }} />
-      <Stack.Screen name="ExamDetail" component={ExamDetailScreen} options={{ title: t.examDetail }} />
-      <Stack.Screen name="BlogPost" component={BlogPostScreen} options={{ title: t.blogPost }} />
-      <Stack.Screen name="Prompts" component={PromptsScreen} options={{ title: t.prompts }} />
-      <Stack.Screen name="About" component={AboutScreen} options={{ title: t.about }} />
-      <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} options={{ title: t.forgotPassword }} />
-      <Stack.Screen name="FolderDetail" component={FolderDetailScreen} options={{ title: t.folderDetail }} />
-      <Stack.Screen name="Contact" component={ContactScreen} options={{ title: t.contact }} />
-      <Stack.Screen name="CertificateVerify" component={CertificateVerifyScreen} options={{ title: t.certificateVerify }} />
-      <Stack.Screen name="QrScan" component={QrScanScreen} options={{ title: t.qrScan }} />
+      <Stack.Screen name="TrainingDetail" getComponent={() => TrainingDetailScreen} options={{ title: t.trainingDetail }} />
+      <Stack.Screen name="ResourceDetail" getComponent={() => ResourceDetailScreen} options={{ title: t.resourceDetail }} />
+      <Stack.Screen name="Author" getComponent={() => AuthorScreen} options={{ title: t.author }} />
+      <Stack.Screen name="Exams" getComponent={() => ExamsScreen} options={{ title: t.exams }} />
+      <Stack.Screen name="ExamDetail" getComponent={() => ExamDetailScreen} options={{ title: t.examDetail }} />
+      <Stack.Screen name="BlogPost" getComponent={() => BlogPostScreen} options={{ title: t.blogPost }} />
+      <Stack.Screen name="Prompts" getComponent={() => PromptsScreen} options={{ title: t.prompts }} />
+      <Stack.Screen name="About" getComponent={() => AboutScreen} options={{ title: t.about }} />
+      <Stack.Screen name="ForgotPassword" getComponent={() => ForgotPasswordScreen} options={{ title: t.forgotPassword }} />
+      <Stack.Screen name="FolderDetail" getComponent={() => FolderDetailScreen} options={{ title: t.folderDetail }} />
+      <Stack.Screen name="Contact" getComponent={() => ContactScreen} options={{ title: t.contact }} />
+      <Stack.Screen name="CertificateVerify" getComponent={() => CertificateVerifyScreen} options={{ title: t.certificateVerify }} />
+      <Stack.Screen name="QrScan" getComponent={() => QrScanScreen} options={{ title: t.qrScan }} />
 
       {/* Öyrənmə və alış */}
-      <Stack.Screen name="TrainingLessons" component={guarded.TrainingLessons} options={{ title: t.trainingLessons }} />
-      <Stack.Screen name="Quiz" component={guarded.Quiz} options={{ title: t.quiz }} />
-      <Stack.Screen name="ExamRun" component={guarded.ExamRun} options={{ title: t.examRun, gestureEnabled: false }} />
-      <Stack.Screen name="ExamResult" component={guarded.ExamResult} options={{ title: t.examResult }} />
-      <Stack.Screen name="Cart" component={guarded.Cart} options={{ title: t.cart }} />
-      <Stack.Screen name="Checkout" component={guarded.Checkout} options={{ title: t.checkout }} />
-      <Stack.Screen name="Orders" component={guarded.Orders} options={{ title: t.orders }} />
-      <Stack.Screen name="MyCertificates" component={guarded.MyCertificates} options={{ title: t.myCertificates }} />
-      <Stack.Screen name="MyTrainings" component={guarded.MyTrainings} options={{ title: t.myTrainings }} />
-      <Stack.Screen name="Purchased" component={guarded.Purchased} options={{ title: t.purchased }} />
+      <Stack.Screen name="TrainingLessons" getComponent={guarded.TrainingLessons} options={{ title: t.trainingLessons }} />
+      <Stack.Screen name="Quiz" getComponent={guarded.Quiz} options={{ title: t.quiz }} />
+      <Stack.Screen name="ExamRun" getComponent={guarded.ExamRun} options={{ title: t.examRun, gestureEnabled: false }} />
+      <Stack.Screen name="ExamResult" getComponent={guarded.ExamResult} options={{ title: t.examResult }} />
+      <Stack.Screen name="Cart" getComponent={guarded.Cart} options={{ title: t.cart }} />
+      <Stack.Screen name="Checkout" getComponent={guarded.Checkout} options={{ title: t.checkout }} />
+      <Stack.Screen name="Orders" getComponent={guarded.Orders} options={{ title: t.orders }} />
+      <Stack.Screen name="MyCertificates" getComponent={guarded.MyCertificates} options={{ title: t.myCertificates }} />
+      <Stack.Screen name="MyTrainings" getComponent={guarded.MyTrainings} options={{ title: t.myTrainings }} />
+      <Stack.Screen name="Purchased" getComponent={guarded.Purchased} options={{ title: t.purchased }} />
 
       {/* Müəllim paneli */}
-      <Stack.Screen name="Notifications" component={guarded.Notifications} options={{ title: t.notifications }} />
-      <Stack.Screen name="ChangePassword" component={guarded.ChangePassword} options={{ title: t.changePassword }} />
-      <Stack.Screen name="MyFolders" component={guarded.MyFolders} options={{ title: t.myFolders }} />
-      <Stack.Screen name="TeacherVerification" component={guarded.TeacherVerification} options={{ title: t.teacherVerification }} />
-      <Stack.Screen name="TeacherPanel" component={guarded.TeacherPanel} options={{ title: t.teacherPanel }} />
-      <Stack.Screen name="TeacherResources" component={guarded.TeacherResources} options={{ title: t.teacherResources }} />
-      <Stack.Screen name="TeacherUpload" component={guarded.TeacherUpload} options={{ title: t.teacherUpload }} />
-      <Stack.Screen name="TeacherQuizBuilder" component={guarded.TeacherQuizBuilder} options={{ title: t.teacherQuiz }} />
-      <Stack.Screen name="TeacherExams" component={guarded.TeacherExams} options={{ title: t.teacherExams }} />
-      <Stack.Screen name="TeacherExamBuilder" component={guarded.TeacherExamBuilder} options={{ title: t.teacherExamBuilder }} />
-      <Stack.Screen name="TeacherExamManage" component={guarded.TeacherExamManage} options={{ title: t.teacherExamManage }} />
-      <Stack.Screen name="TeacherExamAnswers" component={guarded.TeacherExamAnswers} options={{ title: t.teacherExamAnswers }} />
-      <Stack.Screen name="ExamQuestions" component={guarded.ExamQuestions} options={{ title: t.examQuestions }} />
-      <Stack.Screen name="TeacherEarnings" component={guarded.TeacherEarnings} options={{ title: t.teacherEarnings }} />
-      <Stack.Screen name="Ksq" component={guarded.Ksq} options={{ title: t.ksq }} />
-      <Stack.Screen name="KsqKey" component={guarded.KsqKey} options={{ title: t.ksqKey }} />
-      <Stack.Screen name="KsqCheck" component={guarded.KsqCheck} options={{ title: t.ksqCheck }} />
-      <Stack.Screen name="KsqResults" component={guarded.KsqResults} options={{ title: t.ksqResults }} />
+      <Stack.Screen name="Notifications" getComponent={guarded.Notifications} options={{ title: t.notifications }} />
+      <Stack.Screen name="ChangePassword" getComponent={guarded.ChangePassword} options={{ title: t.changePassword }} />
+      <Stack.Screen name="MyFolders" getComponent={guarded.MyFolders} options={{ title: t.myFolders }} />
+      <Stack.Screen name="TeacherVerification" getComponent={guarded.TeacherVerification} options={{ title: t.teacherVerification }} />
+      <Stack.Screen name="TeacherPanel" getComponent={guarded.TeacherPanel} options={{ title: t.teacherPanel }} />
+      <Stack.Screen name="TeacherResources" getComponent={guarded.TeacherResources} options={{ title: t.teacherResources }} />
+      <Stack.Screen name="TeacherUpload" getComponent={guarded.TeacherUpload} options={{ title: t.teacherUpload }} />
+      <Stack.Screen name="TeacherQuizBuilder" getComponent={guarded.TeacherQuizBuilder} options={{ title: t.teacherQuiz }} />
+      <Stack.Screen name="TeacherExams" getComponent={guarded.TeacherExams} options={{ title: t.teacherExams }} />
+      <Stack.Screen name="TeacherExamBuilder" getComponent={guarded.TeacherExamBuilder} options={{ title: t.teacherExamBuilder }} />
+      <Stack.Screen name="TeacherExamManage" getComponent={guarded.TeacherExamManage} options={{ title: t.teacherExamManage }} />
+      <Stack.Screen name="TeacherExamAnswers" getComponent={guarded.TeacherExamAnswers} options={{ title: t.teacherExamAnswers }} />
+      <Stack.Screen name="ExamQuestions" getComponent={guarded.ExamQuestions} options={{ title: t.examQuestions }} />
+      <Stack.Screen name="TeacherEarnings" getComponent={guarded.TeacherEarnings} options={{ title: t.teacherEarnings }} />
+      <Stack.Screen name="Ksq" getComponent={guarded.Ksq} options={{ title: t.ksq }} />
+      <Stack.Screen name="KsqKey" getComponent={guarded.KsqKey} options={{ title: t.ksqKey }} />
+      <Stack.Screen name="KsqCheck" getComponent={guarded.KsqCheck} options={{ title: t.ksqCheck }} />
+      <Stack.Screen name="KsqResults" getComponent={guarded.KsqResults} options={{ title: t.ksqResults }} />
 
       {/* Admin paneli */}
-      <Stack.Screen name="AdminPanel" component={guarded.AdminPanel} options={{ title: t.adminPanel }} />
-      <Stack.Screen name="AdminDashboard" component={guarded.AdminDashboard} options={{ title: t.adminDashboard }} />
-      <Stack.Screen name="AdminModeration" component={guarded.AdminModeration} options={{ title: t.adminModeration }} />
-      <Stack.Screen name="AdminUsers" component={guarded.AdminUsers} options={{ title: t.adminUsers }} />
-      <Stack.Screen name="AdminSales" component={guarded.AdminSales} options={{ title: t.adminSales }} />
-      <Stack.Screen name="AdminCertificates" component={guarded.AdminCertificates} options={{ title: t.adminCertificates }} />
-      <Stack.Screen name="AdminVerifications" component={guarded.AdminVerifications} options={{ title: t.adminVerifications }} />
-      <Stack.Screen name="AdminTrainings" component={guarded.AdminTrainings} options={{ title: t.adminTrainings }} />
-      <Stack.Screen name="AdminTrainingForm" component={guarded.AdminTrainingForm} options={{ title: t.adminTrainingForm }} />
-      <Stack.Screen name="AdminEnrollments" component={guarded.AdminEnrollments} options={{ title: t.adminEnrollments }} />
-      <Stack.Screen name="AdminFolders" component={guarded.AdminFolders} options={{ title: t.adminFolders }} />
-      <Stack.Screen name="AdminFolderForm" component={guarded.AdminFolderForm} options={{ title: t.adminFolderForm }} />
-      <Stack.Screen name="AdminFolderMembers" component={guarded.AdminFolderMembers} options={{ title: t.adminFolderMembers }} />
-      <Stack.Screen name="AdminPayouts" component={guarded.AdminPayouts} options={{ title: t.adminPayouts }} />
-      <Stack.Screen name="AdminAiUsage" component={guarded.AdminAiUsage} options={{ title: t.adminAiUsage }} />
-      <Stack.Screen name="AdminLogs" component={guarded.AdminLogs} options={{ title: t.adminLogs }} />
+      <Stack.Screen name="AdminPanel" getComponent={guarded.AdminPanel} options={{ title: t.adminPanel }} />
+      <Stack.Screen name="AdminDashboard" getComponent={guarded.AdminDashboard} options={{ title: t.adminDashboard }} />
+      <Stack.Screen name="AdminModeration" getComponent={guarded.AdminModeration} options={{ title: t.adminModeration }} />
+      <Stack.Screen name="AdminUsers" getComponent={guarded.AdminUsers} options={{ title: t.adminUsers }} />
+      <Stack.Screen name="AdminSales" getComponent={guarded.AdminSales} options={{ title: t.adminSales }} />
+      <Stack.Screen name="AdminCertificates" getComponent={guarded.AdminCertificates} options={{ title: t.adminCertificates }} />
+      <Stack.Screen name="AdminVerifications" getComponent={guarded.AdminVerifications} options={{ title: t.adminVerifications }} />
+      <Stack.Screen name="AdminTrainings" getComponent={guarded.AdminTrainings} options={{ title: t.adminTrainings }} />
+      <Stack.Screen name="AdminTrainingForm" getComponent={guarded.AdminTrainingForm} options={{ title: t.adminTrainingForm }} />
+      <Stack.Screen name="AdminEnrollments" getComponent={guarded.AdminEnrollments} options={{ title: t.adminEnrollments }} />
+      <Stack.Screen name="AdminFolders" getComponent={guarded.AdminFolders} options={{ title: t.adminFolders }} />
+      <Stack.Screen name="AdminFolderForm" getComponent={guarded.AdminFolderForm} options={{ title: t.adminFolderForm }} />
+      <Stack.Screen name="AdminFolderMembers" getComponent={guarded.AdminFolderMembers} options={{ title: t.adminFolderMembers }} />
+      <Stack.Screen name="AdminPayouts" getComponent={guarded.AdminPayouts} options={{ title: t.adminPayouts }} />
+      <Stack.Screen name="AdminAiUsage" getComponent={guarded.AdminAiUsage} options={{ title: t.adminAiUsage }} />
+      <Stack.Screen name="AdminLogs" getComponent={guarded.AdminLogs} options={{ title: t.adminLogs }} />
 
       <Stack.Group screenOptions={{ presentation: 'modal' }}>
-        <Stack.Screen name="Login" component={LoginScreen} options={{ title: t.login }} />
-        <Stack.Screen name="Register" component={RegisterScreen} options={{ title: t.register }} />
+        <Stack.Screen name="Login" getComponent={() => LoginScreen} options={{ title: t.login }} />
+        <Stack.Screen name="Register" getComponent={() => RegisterScreen} options={{ title: t.register }} />
       </Stack.Group>
     </Stack.Navigator>
   );

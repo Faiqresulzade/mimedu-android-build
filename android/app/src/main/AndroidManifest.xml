@@ -2,7 +2,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- KSQ kart şəkli və sertifikat QR skanı üçün -->
+    <!-- KSQ kart şəkli üçün (QR skaneri icazə istəmir) -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
@@ -15,6 +15,10 @@
       android:theme="@style/AppTheme"
       android:usesCleartextTraffic="${usesCleartextTraffic}"
       android:supportsRtl="true">
+      <!-- QR skaneri tətbiq quraşdırılanda Play xidmətləri tərəfindən hazırlanır. -->
+      <meta-data
+        android:name="com.google.mlkit.vision.DEPENDENCIES"
+        android:value="barcode_ui" />
       <activity
         android:name=".MainActivity"
         android:label="@string/app_name"

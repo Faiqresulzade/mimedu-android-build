@@ -23,7 +23,7 @@ export interface PosterSlide {
 
 /** Poster şəkli: karuselin 4:5 sahəsinə kəsilmədən yerləşir. */
 export function PosterImage({ path }: { path: string }) {
-  return <Image source={{ uri: fileUrl(path) }} resizeMode="contain" style={styles.image} />;
+  return <Image source={{ uri: fileUrl(path) }} resizeMode="contain" resizeMethod="resize" style={styles.image} />;
 }
 
 /** Ana səhifədəki posterlər: bir dənədirsə sabit durur, bir neçəsi varsa öz-özünə sürüşür. */

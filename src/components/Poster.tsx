@@ -11,6 +11,8 @@ export function Poster({ path, name }: { path: string; name: string }) {
   return (
     <Image
       source={{ uri: fileUrl(path) }}
+      // Şəkil göstərildiyi ölçüdə açılır — yaddaş və sürüşmə yüngülləşir.
+      resizeMethod="resize"
       accessibilityLabel={`${name} — poster`}
       onLoad={event => {
         const { width, height } = event.nativeEvent.source;

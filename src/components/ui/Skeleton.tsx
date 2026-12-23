@@ -1,14 +1,32 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, View, type DimensionValue } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated';
+import { Animated, StyleSheet, View, type DimensionValue } from 'react-native';
 import { radius, spacing } from '../../theme';
 import { useAppTheme } from '../../theme/useAppTheme';
 import { Card } from './Card';
+
+/** Bütün skeletlər bir animasiyanı paylaşır — ekranda neçə dənə olsa da yük artmır. */
+const pulse = new Animated.Value(0.55);
+let pulseUsers = 0;
+let pulseLoop: Animated.CompositeAnimation | null = null;
+
+function usePulse() {
+  useEffect(() => {
+    if (pulseUsers++ === 0) {
+      pulse.setValue(0.55);
+      pulseLoop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(pulse, { toValue: 1, duration: 750, useNativeDriver: true }),
+          Animated.timing(pulse, { toValue: 0.55, duration: 750, useNativeDriver: true }),
+        ]),
+      );
+      pulseLoop.start();
+    }
+    return () => {
+      if (--pulseUsers === 0) pulseLoop?.stop();
+    };
+  }, []);
+  return pulse;
+}
 
 /** Yüklənmə yeri tutucusu — yumşaq "nəfəs alma" animasiyası ilə. */
 export function Skeleton({
@@ -21,17 +39,11 @@ export function Skeleton({
   rounded?: number;
 }) {
   const { app } = useAppTheme();
-  const opacity = useSharedValue(0.55);
-
-  useEffect(() => {
-    opacity.value = withRepeat(withTiming(1, { duration: 750 }), -1, true);
-  }, [opacity]);
-
-  const animated = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  const opacity = usePulse();
 
   return (
     <Animated.View
-      style={[{ width, height, borderRadius: rounded, backgroundColor: app.borderLight }, animated]}
+      style={{ width, height, borderRadius: rounded, backgroundColor: app.borderLight, opacity }}
     />
   );
 }

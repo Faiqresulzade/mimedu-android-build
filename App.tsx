@@ -1,11 +1,9 @@
 import React, { useCallback, useEffect } from 'react';
-import { StatusBar, StyleSheet } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { PaperProvider } from 'react-native-paper';
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import Toast from 'react-native-toast-message';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { lightTheme, navigationTheme } from './src/theme';
@@ -61,21 +59,19 @@ export default function App() {
   }, []);
 
   return (
-    <GestureHandlerRootView style={styles.root}>
+    <View style={styles.root}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <AuthProvider onSessionExpired={handleSessionExpired}>
             <PaperProvider theme={lightTheme} settings={paperSettings}>
-              <BottomSheetModalProvider>
-                <AppContent />
-                <NetworkBanner />
-                <Toast config={toastConfig} />
-              </BottomSheetModalProvider>
+              <AppContent />
+              <NetworkBanner />
+              <Toast config={toastConfig} />
             </PaperProvider>
           </AuthProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
-    </GestureHandlerRootView>
+    </View>
   );
 }
 

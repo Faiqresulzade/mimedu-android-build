@@ -13,19 +13,10 @@
 # react-native-config .env dəyərlərini BuildConfig-dən reflection ilə oxuyur.
 -keep class az.mimedu.app.BuildConfig { *; }
 
-# Nitro modulları (VisionCamera, barcode scanner, nitro-image) JNI ilə adla çağırılır.
--keep class com.margelo.nitro.** { *; }
--keep class com.mrousavy.** { *; }
--dontwarn com.margelo.nitro.**
-
 # Native modullar (reflection / JNI).
 -keep class com.oblador.keychain.** { *; }
 -keep class com.ReactNativeBlobUtil.** { *; }
 -keep class com.reactnativecommunity.webview.** { *; }
-
-# ML Kit barcode
--keep class com.google.mlkit.** { *; }
--dontwarn com.google.mlkit.**
 
 -dontwarn okhttp3.**
 -dontwarn okio.**

@@ -109,6 +109,10 @@ android {
         // react-native-config BuildConfig-i bu paketdə axtarır.
         resValue "string", "build_config_package", "az.mimedu.app"
     }
+    androidResources {
+        // Kitabxanaların yüzə yaxın dildə mətnləri atılır.
+        localeFilters += ["az", "ru", "tr", "en"]
+    }
     buildFeatures {
         buildConfig true
     }
@@ -136,6 +140,8 @@ android {
             // keystore.properties yoxdursa (məs. başqa kompüterdə) build sınmasın deyə debug açarı.
             // Play-ə yalnız release açarı ilə imzalanmış AAB yüklənə bilər.
             signingConfig keystoreProperties['storeFile'] ? signingConfigs.release : signingConfigs.debug
+            // Native debug simvolları AAB-ni ~28 MB böyüdür, istifadəçinin yüklədiyi ölçüyə təsir etmir.
+            ndk { debugSymbolLevel 'NONE' }
             minifyEnabled enableProguardInReleaseBuilds
             shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
@@ -144,6 +150,9 @@ android {
 }
 
 dependencies {
+    // Sertifikat QR-ı: skan ekranını Google Play xidmətləri göstərir (APK-ya kamera kitabxanası düşmür).
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
 
@@ -154,8 +163,4 @@ dependencies {
     }
 }
 
-// MaterialCommunityIcons şriftini APK-ya əlavə edir.
-project.ext.vectoricons = [
-    iconFontNames: ['MaterialCommunityIcons.ttf'],
-]
-apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
+// İkon şrifti: src/main/assets/fonts/MaterialCommunityIcons.ttf — kiçildilmiş nüsxə, `npm run icons` yaradır.

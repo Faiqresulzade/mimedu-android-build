@@ -17,6 +17,7 @@ import {
   setSessionExpiredHandler,
   setTokens,
 } from '../api';
+import { restoreQueryCache } from '../lib/queryCache';
 import { queryClient } from '../lib/queryClient';
 import type { BecomeAuthorRequest, ChangePasswordRequest, LoginRequest, RegisterRequest, User } from '../types';
 
@@ -80,32 +81,49 @@ export function AuthProvider({ children, onSessionExpired }: AuthProviderProps) 
     cacheUser(next);
   }, []);
 
-  // Tətbiq açılanda Keychain-dəki refresh token ilə sessiyanı bərpa et.
+  /** Açılış yoxlaması getdikcə `true` — bu vaxt token rədd edilsə login ekranına atılmır. */
+  const restoring = useRef(true);
+  /** Giriş/çıxış olduqda artır ki, gecikmiş açılış cavabı yeni vəziyyəti əvəz etməsin. */
+  const session = useRef(0);
+
+  // Tətbiq açılanda Keychain-dəki refresh token ilə sessiyanı bərpa et. Server yatmış ola bilər (30–60 s),
+  // ona görə tanınan istifadəçi dərhal içəri buraxılır, profil arxa planda yenilənir.
   useEffect(() => {
     let cancelled = false;
 
     async function restore() {
-      const refreshToken = await loadRefreshToken();
+      const [refreshToken, cached] = await Promise.all([
+        loadRefreshToken(),
+        readCachedUser(),
+        restoreQueryCache(queryClient),
+      ]);
+      if (cancelled) return;
       if (!refreshToken) {
-        await cacheUser(null);
-        if (!cancelled) setLoading(false);
+        restoring.current = false;
+        cacheUser(null);
+        setLoading(false);
         return;
       }
+      if (cached) {
+        setUserState(cached);
+        setLoading(false);
+      }
 
+      const started = session.current;
+      const current = () => !cancelled && session.current === started;
       try {
         // İlk sorğu 401 alacaq (access token yoxdur) və interceptor refresh edəcək.
         const me = await authApi.me();
-        if (!cancelled) setUser(me);
+        if (current()) setUser(me);
       } catch (error) {
-        if (error instanceof ApiError && error.status === 0) {
-          // Şəbəkə yoxdur — token qalır, keşdəki profil ilə davam edirik.
-          const cached = await readCachedUser();
-          if (!cancelled) setUserState(cached);
-        } else {
+        // Yalnız server hesabı rədd edəndə çıxış edilir; şəbəkə/server xətasında sessiya qalır.
+        const rejected = error instanceof ApiError && (error.status === 401 || error.status === 403);
+        if (rejected && current()) {
           clearTokens();
-          if (!cancelled) setUser(null);
+          setUser(null);
         }
       } finally {
+        restoring.current = false;
         if (!cancelled) setLoading(false);
       }
     }
@@ -117,15 +135,12 @@ export function AuthProvider({ children, onSessionExpired }: AuthProviderProps) 
   }, [setUser]);
 
   // Bərpa zamanı token etibarsız çıxsa, istifadəçini login-ə atmırıq — sadəcə qonaq kimi açılır.
-  const loadingRef = useRef(loading);
-  loadingRef.current = loading;
-
   useEffect(() => {
     setSessionExpiredHandler(() => {
       clearTokens();
       setUser(null);
       queryClient.clear();
-      if (!loadingRef.current) onSessionExpired?.();
+      if (!restoring.current) onSessionExpired?.();
     });
     return () => setSessionExpiredHandler(null);
   }, [onSessionExpired, setUser]);
@@ -133,6 +148,7 @@ export function AuthProvider({ children, onSessionExpired }: AuthProviderProps) 
   const login = useCallback(
     async (payload: LoginRequest) => {
       const auth = await authApi.login(payload);
+      session.current += 1;
       setTokens(auth.accessToken, auth.refreshToken);
       setUser(auth.user);
       // Qonaq kimi keşlənmiş məlumatlar (isPurchased, canAccess) yenilənsin.
@@ -145,6 +161,7 @@ export function AuthProvider({ children, onSessionExpired }: AuthProviderProps) 
   const register = useCallback(
     async (payload: RegisterRequest) => {
       const auth = await authApi.register(payload);
+      session.current += 1;
       setTokens(auth.accessToken, auth.refreshToken);
       setUser(auth.user);
       queryClient.invalidateQueries();
@@ -173,6 +190,7 @@ export function AuthProvider({ children, onSessionExpired }: AuthProviderProps) 
   );
 
   const logout = useCallback(async () => {
+    session.current += 1;
     const refreshToken = getRefreshToken();
     if (refreshToken) {
       try {
@@ -188,6 +206,7 @@ export function AuthProvider({ children, onSessionExpired }: AuthProviderProps) 
 
   const deleteAccount = useCallback(async () => {
     await authApi.deleteAccount();
+    session.current += 1;
     clearTokens();
     setUser(null);
     queryClient.clear();

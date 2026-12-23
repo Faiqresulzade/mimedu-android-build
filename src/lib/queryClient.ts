@@ -2,6 +2,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { focusManager, onlineManager, QueryClient } from '@tanstack/react-query';
 import { AppState, type AppStateStatus } from 'react-native';
 import { ApiError } from '../api/client';
+import { persistQueryCache } from './queryCache';
 
 /** Bu statuslarda təkrar cəhdin mənası yoxdur — cavab dəyişməyəcək. */
 const NO_RETRY_STATUSES = new Set([400, 401, 403, 404, 409, 422]);
@@ -33,5 +34,9 @@ export function setupQueryManagers() {
   const subscription = AppState.addEventListener('change', (status: AppStateStatus) => {
     focusManager.setFocused(status === 'active');
   });
-  return () => subscription.remove();
+  const stopPersisting = persistQueryCache(queryClient);
+  return () => {
+    subscription.remove();
+    stopPersisting();
+  };
 }

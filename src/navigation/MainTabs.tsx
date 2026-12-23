@@ -28,7 +28,7 @@ const tabIcons: Record<keyof MainTabParamList, [active: string, inactive: string
 };
 
 /** Sınaqlar stack ekranıdır; tabda da eyni ekran işləyir (yalnız `navigate` istifadə edir). */
-const ExamsTab = ExamsScreen as unknown as React.ComponentType;
+const examsTab = () => ExamsScreen as unknown as React.ComponentType;
 
 const renderHeaderButtons = () => (
   <View style={styles.header}>
@@ -74,20 +74,20 @@ export function MainTabs() {
       {!isPupil ? (
         <Tab.Screen
           name="Trainings"
-          component={TrainingsScreen}
+          getComponent={() => TrainingsScreen}
           options={{ title: strings.titles.trainings, tabBarLabel: strings.tabs.trainings }}
         />
       ) : null}
       {isPupil ? (
         <Tab.Screen
           name="PupilExams"
-          component={ExamsTab}
+          getComponent={examsTab}
           options={{ title: strings.titles.exams, tabBarLabel: strings.tabs.exams }}
         />
       ) : null}
       <Tab.Screen
         name="Resources"
-        component={ResourcesScreen}
+        getComponent={() => ResourcesScreen}
         options={{
           title: isPupil ? strings.tabs.pupilResources : strings.titles.resources,
           tabBarLabel: isPupil ? strings.tabs.pupilResources : strings.tabs.resources,
@@ -96,13 +96,13 @@ export function MainTabs() {
       {!isPupil ? (
         <Tab.Screen
           name="Folders"
-          component={FoldersScreen}
+          getComponent={() => FoldersScreen}
           options={{ title: strings.titles.folders, tabBarLabel: strings.tabs.folders }}
         />
       ) : null}
       <Tab.Screen
         name="Profile"
-        component={ProfileScreen}
+        getComponent={() => ProfileScreen}
         options={{ title: strings.titles.profile, tabBarLabel: strings.tabs.profile }}
       />
     </Tab.Navigator>

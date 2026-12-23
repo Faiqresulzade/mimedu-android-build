@@ -1,22 +1,21 @@
 import React from 'react';
-import Svg, { Path, Rect } from 'react-native-svg';
+import { Image, StyleSheet, View } from 'react-native';
 import { palette } from '../theme';
 
-/** Veb `favicon.svg` ilə eyni loqo: mavi kvadrat + ağ "M". */
+/** Veb `favicon.svg` ilə eyni loqo: mavi kvadrat + ağ "M" (rəng tintColor ilə verilir). */
 export function Logo({ size = 48, inverted = false }: { size?: number; inverted?: boolean }) {
-  const bg = inverted ? palette.white : palette.brand.blue;
-  const fg = inverted ? palette.brand.blue : palette.white;
+  const backgroundColor = inverted ? palette.white : palette.brand.blue;
+  const tintColor = inverted ? palette.brand.blue : palette.white;
   return (
-    <Svg width={size} height={size} viewBox="0 0 48 48" accessibilityLabel="MIMEDU.AZ loqosu">
-      <Rect width={48} height={48} rx={12} fill={bg} />
-      <Path
-        d="M12 33V17.2l12 8 12-8V33"
-        stroke={fg}
-        strokeWidth={3}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
-    </Svg>
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel="mimedu.az loqosu"
+      style={[styles.box, { width: size, height: size, borderRadius: size / 4, backgroundColor }]}
+    >
+      <Image source={require('../assets/logo-m.png')} fadeDuration={0} tintColor={tintColor} style={{ width: size, height: size }} />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({ box: { overflow: 'hidden' } });

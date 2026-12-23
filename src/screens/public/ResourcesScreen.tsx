@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
-import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { resourcesApi } from '../../api';
 import { getPassedResourceIds } from '../../api/pending';
 import { AppText } from '../../components/ui';
 import { QueryState } from '../../components/QueryState';
 import { ResourceCard } from '../../components/catalog/ResourceCard';
-import { FilterSheet } from '../../components/catalog/FilterSheet';
+import { FilterSheet, type FilterSheetRef } from '../../components/catalog/FilterSheet';
 import { ListFooter } from '../../components/catalog/ListFooter';
 import { SearchFilterBar } from '../../components/catalog/SearchFilterBar';
 import { useAddToCart } from '../../hooks/useAddToCart';
@@ -33,7 +32,7 @@ const pupilTypes = resourceTypeOptions.filter(
 export function ResourcesScreen({ navigation }: MainTabScreenProps<'Resources'>) {
   const { app } = useAppTheme();
   const { user, isAuthenticated, isPupil } = useAuth();
-  const sheetRef = useRef<BottomSheetModal>(null);
+  const sheetRef = useRef<FilterSheetRef>(null);
 
   const [search, setSearch] = useState('');
   const subjects = useAvailableSubjects();

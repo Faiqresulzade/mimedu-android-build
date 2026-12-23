@@ -5,7 +5,7 @@ import { strings } from '../lib/strings';
 import { AppText } from './ui';
 import { Logo } from './Logo';
 
-/** Sessiya bərpa olunarkən (Keychain → /auth/me) — native splash-ın davamı. */
+/** Sessiya bərpa olunarkən (Keychain; ilk girişdə /auth/me) — native splash-ın davamı. */
 export function SplashView() {
   return (
     <View style={styles.root} accessibilityLabel="Yüklənir">
