@@ -236,7 +236,7 @@ export function TeacherUploadScreen() {
             value={price}
             onChangeText={setPrice}
             keyboardType="decimal-pad"
-            hint={`Hər satışdan sizə ${formatPrice((parseDecimal(price) || 0) * 0.8)} (80%) hesablanır, ondan vergi tutulur. 20% platformaya gedir.`}
+            hint={`Hər satışdan sizə ${formatPrice((parseDecimal(price) || 0) * 0.7)} (70%) hesablanır, ondan vergi tutulur. 30% platformaya gedir.`}
           />
         ) : null}
 

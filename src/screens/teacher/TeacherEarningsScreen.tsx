@@ -83,12 +83,12 @@ export function TeacherEarningsScreen() {
   return (
     <FormScreen>
       <AppText variant="small" tone="muted">
-        Yalnız ödənişi təsdiqlənmiş satışlar hesablanır. Hər satışın qiymətinin 80%-i məbləğində haqq sizə hesablanır;
+        Yalnız ödənişi təsdiqlənmiş satışlar hesablanır. Hər satışın qiymətinin 70%-i məbləğində haqq sizə hesablanır;
         ondan qanunvericiliyə uyğun vergi və sosial ayırmalar tutulur. Geri qaytarılan sifariş balansdan çıxılır.
       </AppText>
       <View style={styles.stats}>
         <StatCard label="Ümumi satış" value={formatPrice(earnings.gross)} />
-        <StatCard label="Sizə hesablanan" value={formatPrice(earnings.net)} hint="80%, vergidən əvvəl" />
+        <StatCard label="Sizə hesablanan" value={formatPrice(earnings.net)} hint="70%, vergidən əvvəl" />
       </View>
       <StatCard
         label="Çıxarıla bilən balans"

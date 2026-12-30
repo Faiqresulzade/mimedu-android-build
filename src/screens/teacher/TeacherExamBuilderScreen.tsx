@@ -444,7 +444,7 @@ function Editor({ navigation, route, userId }: Props & { userId: string }) {
                 keyboardType="decimal-pad"
                 value={draft.price}
                 onChangeText={price => change({ price })}
-                hint="Satışın 80%-i sizə hesablanır (vergi tutulur), 20%-i platformaya gedir."
+                hint="Satışın 70%-i sizə hesablanır (vergi tutulur), 30%-i platformaya gedir."
               />
             ) : null}
           </>

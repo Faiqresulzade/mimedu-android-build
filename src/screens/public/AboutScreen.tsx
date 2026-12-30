@@ -41,15 +41,15 @@ export function AboutScreen({ navigation }: RootStackScreenProps<'About'>) {
         </AppText>
         <AppText variant="small">
           Ödənişli materialın satışından əldə olunan məbləğin{' '}
-          <AppText variant="small" style={styles.bold}>80%-i müəllifə</AppText> hesablanır,{' '}
-          <AppText variant="small" style={styles.bold}>20%-i platforma komissiyasıdır</AppText>. Aylıq abunə
+          <AppText variant="small" style={styles.bold}>70%-i müəllifə</AppText> hesablanır,{' '}
+          <AppText variant="small" style={styles.bold}>30%-i platforma komissiyasıdır</AppText>. Aylıq abunə
           haqqı və yükləmə haqqı yoxdur — yalnız real satışdan komissiya tutulur.
           Müəllifin payından qanunla nəzərdə tutulan vergi və sosial ayırmalar tutulur, qalan məbləğ hesabına köçürülür.
         </AppText>
 
         <View style={styles.tiles}>
-          <Tile value="80%" label="Müəllifin payı (vergidən əvvəl)" bg={palette.free.bg} color={palette.free.text} />
-          <Tile value="20%" label="Platforma komissiyası" bg={palette.online.bg} color={palette.online.text} />
+          <Tile value="70%" label="Müəllifin payı (vergidən əvvəl)" bg={palette.free.bg} color={palette.free.text} />
+          <Tile value="30%" label="Platforma komissiyası" bg={palette.online.bg} color={palette.online.text} />
           <Tile value="0 ₼" label="Aylıq abunə" bg={palette.brand.chipBg} color={palette.brand.navy} />
         </View>
 

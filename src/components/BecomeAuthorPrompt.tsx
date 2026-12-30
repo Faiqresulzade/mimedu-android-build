@@ -57,7 +57,7 @@ export function BecomeAuthorPrompt({ forVerification = false }: { forVerificatio
         <AppText variant="small" tone="muted">
           {forVerification
             ? 'Əvvəlcə müəllif hesabına keçin, sonra diplomunuzu göndərin.'
-            : 'Müəllif olduqda Resurs Bankına iş vərəqi, test və təqdimat yükləyə bilərsiniz. Satışın 80%-i sizə hesablanır, ondan vergi tutulur. Mövcud təlimləriniz və sertifikatlarınız olduğu kimi qalır.'}
+            : 'Müəllif olduqda Resurs Bankına iş vərəqi, test və təqdimat yükləyə bilərsiniz. Satışın 70%-i sizə hesablanır, ondan vergi tutulur. Mövcud təlimləriniz və sertifikatlarınız olduğu kimi qalır.'}
         </AppText>
       </View>
 

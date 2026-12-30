@@ -156,7 +156,10 @@ function TeacherHome({ navigation }: MainTabScreenProps<'Home'>) {
 
       <View style={styles.statsGrid}>
         <View style={styles.row}>
-          <StatCard label="Hazır resurs" value={stat(stats?.resourceCount)} />
+          {/* Az olanda rəqəm göstərilmir (saytdakı kimi); 20-yə çatanda özü qayıdır. */}
+          {(stats?.resourceCount ?? 0) >= 20 ? (
+            <StatCard label="Hazır resurs" value={stat(stats?.resourceCount)} />
+          ) : null}
           <StatCard label="Qeydiyyatlı müəllim" value={stat(stats?.teacherCount)} />
         </View>
         <View style={styles.row}>
