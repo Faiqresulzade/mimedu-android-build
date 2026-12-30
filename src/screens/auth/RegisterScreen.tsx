@@ -11,6 +11,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useAuthRedirect } from '../../hooks/useAuthRedirect';
 import { useServerErrors } from '../../hooks/useServerErrors';
 import { registerSchema, type RegisterForm } from '../../lib/validation';
+import { PHONE_HINT } from '../../lib/phone';
 import { PASSWORD_MIN_LENGTH } from '../../lib/constants';
 import { toast } from '../../lib/toast';
 import { fonts, radius, spacing } from '../../theme';
@@ -34,6 +35,7 @@ const ACCOUNT_TYPES: { value: AccountType; title: string; hint: string }[] = [
 
 const FIELDS = [
   'fullName',
+  'phone',
   'subject',
   'email',
   'password',
@@ -60,6 +62,7 @@ export function RegisterScreen({
     resolver: yupResolver(registerSchema),
     defaultValues: {
       fullName: '',
+      phone: '',
       subject: '',
       email: '',
       password: '',
@@ -87,6 +90,7 @@ export function RegisterScreen({
               : undefined,
           accountType: values.accountType,
           acceptTerms,
+          phone: values.accountType === 'Teacher' ? values.phone?.trim() : undefined,
         });
         toast(`Xoş gəldiniz, ${user.fullName.split(' ')[0]}!`, 'success');
         finish();
@@ -157,6 +161,20 @@ export function RegisterScreen({
           textContentType="name"
           autoCapitalize="words"
         />
+
+        {accountType === 'Teacher' ? (
+          <FormInput
+            control={control}
+            name="phone"
+            label="Əlaqə nömrəsi"
+            placeholder="050 123 45 67"
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            textContentType="telephoneNumber"
+            maxLength={25}
+            hint={PHONE_HINT}
+          />
+        ) : null}
 
         {accountType === 'Teacher' ? (
           <FormInput

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, ErrorNote, Input } from './ui';
+import { isValidPhone, PHONE_ERROR, PHONE_HINT } from '../lib/phone';
 import { apiErrorMessage } from '../hooks/useApiError';
 import { useAuth } from '../hooks/useAuth';
 import { spacing } from '../theme';
@@ -14,8 +15,8 @@ export function PhoneForm({ onSaved, submitLabel = 'Davam et' }: { onSaved?: () 
 
   async function save() {
     setError(null);
-    if (phone.replace(/\D/g, '').length < 8) {
-      setError('Nömrəni tam yazın. Məsələn: 050 123 45 67.');
+    if (!isValidPhone(phone)) {
+      setError(PHONE_ERROR);
       return;
     }
     setSaving(true);
@@ -39,7 +40,7 @@ export function PhoneForm({ onSaved, submitLabel = 'Davam et' }: { onSaved?: () 
         autoComplete="tel"
         maxLength={25}
         placeholder="050 123 45 67"
-        hint="Yalnız aldığınız təlim və ya qovluqla bağlı əlaqə üçündür. Saytda görünmür və başqasına verilmir."
+        hint={PHONE_HINT}
       />
       <ErrorNote message={error} />
       <Button fullWidth loading={saving} onPress={save}>

@@ -63,6 +63,8 @@ export interface RegisterRequest {
   accountType?: AccountType;
   /** İstifadə şərtləri və məxfilik siyasəti ilə razılıq — məcburi. */
   acceptTerms: boolean;
+  /** Müəllimin əlaqə nömrəsi. */
+  phone?: string;
 }
 
 /** Google ilə giriş: yeni istifadəçidə hesab növü sonradan göndərilir. */

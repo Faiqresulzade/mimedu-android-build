@@ -1,6 +1,7 @@
 import * as yup from 'yup';
 import type { AccountType } from '../types';
 import { PASSWORD_MIN_LENGTH } from './constants';
+import { isValidPhone, PHONE_ERROR } from './phone';
 
 /** Veb `AuthPage`-dəki client validasiyası ilə eyni qaydalar və mətnlər. */
 
@@ -22,6 +23,15 @@ export const passwordRule = yup
 export const registerSchema = yup.object({
   accountType: yup.mixed<AccountType>().oneOf(['Student', 'Teacher']).required(),
   fullName: yup.string().trim().required('Ad və soyadınızı yazın.').min(3, 'Ad və soyadınızı yazın.'),
+  /** Müəllim üçün məcburidir, şagirddən istənilmir. */
+  phone: yup
+    .string()
+    .trim()
+    .optional()
+    .when('accountType', {
+      is: 'Teacher',
+      then: schema => schema.test('phone', PHONE_ERROR, value => isValidPhone(value ?? '')),
+    }),
   subject: yup.string().trim().optional(),
   email: yup.string().trim().required('E-poçtu yazın.').email('E-poçt düzgün deyil.'),
   password: passwordRule,
